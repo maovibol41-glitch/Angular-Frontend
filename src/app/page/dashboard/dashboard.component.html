@@ -1,0 +1,21 @@
+<section class="dashboard">
+  <header class="dashboard-header">
+    <div>
+      <p class="dashboard-eyebrow">Academia</p>
+      <h1>Dashboard</h1>
+      <p class="dashboard-welcome">Welcome, {{ auth.currentUser$()?.name }}!</p>
+    </div>
+
+    <button type="button" class="logout-button" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="dashboard-status">
+    <span class="status-label">Demo session</span>
+    <strong class="status-value">{{ auth.isLoggedIn$() ? 'Logged in' : 'Logged out' }}</strong>
+  </div>
+
+  <p class="dashboard-note">
+    This is a frontend demonstration only. It is not real authentication and does not connect to a
+    backend, API, or database.
+  </p>
+</section>

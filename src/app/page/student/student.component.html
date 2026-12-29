@@ -1,0 +1,149 @@
+<div class="student-page">
+  <header class="page-header">
+    <div>
+      <h1>Students</h1>
+      <p class="page-subtitle">Add, edit, or remove students.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      popovertarget="student-form-popover"
+      popovertargetaction="show"
+      (click)="resetForm()"
+    >
+      Add Student
+    </button>
+  </header>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table class="student-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (student of students; track student.id) {
+            <tr>
+              <td>{{ student.id }}</td>
+              <td>{{ student.name }}</td>
+              <td>{{ student.age }}</td>
+              <td>{{ student.gender }}</td>
+
+              <td>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-edit"
+                    popovertarget="student-form-popover"
+                    popovertargetaction="show"
+                    (click)="edit(student)"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" class="btn btn-delete" (click)="remove(student)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">No students found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="student-form-popover" class="popover" popover>
+    <div class="popover-card">
+      <h2>{{ editingId === null ? 'Add Student' : 'Edit Student' }}</h2>
+
+      <form #studentNgForm="ngForm">
+        <div class="form-row">
+          <label for="student-name">Student Name</label>
+          <input
+            id="student-name"
+            type="text"
+            name="name"
+            [(ngModel)]="studentForm.name"
+            required
+            #name="ngModel"
+          />
+
+          @if (name.invalid && name.touched) {
+            <small class="error">Name is required.</small>
+          }
+        </div>
+
+        <div class="form-row">
+          <label for="student-age">Age</label>
+          <input
+            id="student-age"
+            type="number"
+            name="age"
+            [(ngModel)]="studentForm.age"
+            required
+            min="1"
+            max="200"
+            #age="ngModel"
+          />
+
+          @if (age.invalid && age.touched) {
+            <small class="error">Age must be between 1 and 200.</small>
+          }
+        </div>
+
+        <div class="form-row">
+          <label for="student-gender">Gender</label>
+          <select
+            id="student-gender"
+            name="gender"
+            [(ngModel)]="studentForm.gender"
+            required
+            #gender="ngModel"
+          >
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+
+          @if (gender.invalid && gender.touched) {
+            <small class="error">Please select gender.</small>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="studentNgForm.invalid"
+            popovertarget="student-form-popover"
+            popovertargetaction="close"
+            (click)="submitStudent()"
+          >
+            {{ editingId === null ? 'Add Student' : 'Update Student' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            popovertarget="student-form-popover"
+            popovertargetaction="close"
+            (click)="resetForm()"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

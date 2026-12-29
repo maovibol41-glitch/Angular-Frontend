@@ -1,0 +1,148 @@
+<div class="auth-page">
+  <section class="auth-card" aria-labelledby="login-title">
+    <div class="auth-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M22 10L12 5 2 10l10 5 10-5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          <path d="M22 10v6" />
+        </svg>
+      </span>
+      <span class="brand-name">Academia</span>
+    </div>
+
+    <header class="auth-header">
+      <h1 id="login-title">Welcome Back</h1>
+      <p>Sign in to continue to your account.</p>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <a class="alert-link" routerLink="/register">Register</a>
+      </div>
+    }
+
+    <form #loginForm="ngForm" (ngSubmit)="submit(loginForm)" novalidate>
+      <div class="form-field">
+        <label for="login-email">Email</label>
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [(ngModel)]="form.email"
+          #email="ngModel"
+          required
+          email
+          [attr.aria-invalid]="showError(email) ? 'true' : null"
+          [attr.aria-describedby]="showError(email) ? 'login-email-error' : null"
+        />
+        @if (showError(email)) {
+          @if (email.hasError('required')) {
+            <p class="field-error" id="login-email-error">Email is required.</p>
+          } @else if (email.hasError('email')) {
+            <p class="field-error" id="login-email-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="login-password">Password</label>
+        <div class="input-with-action">
+          <input
+            id="login-password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            [(ngModel)]="form.password"
+            #password="ngModel"
+            required
+            minlength="6"
+            [attr.aria-invalid]="showError(password) ? 'true' : null"
+            [attr.aria-describedby]="showError(password) ? 'login-password-error' : null"
+          />
+          <button
+            class="input-action"
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword ? 'true' : 'false'"
+          >
+            @if (showPassword) {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            } @else {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (showError(password)) {
+          @if (password.hasError('required')) {
+            <p class="field-error" id="login-password-error">Password is required.</p>
+          } @else if (password.hasError('minlength')) {
+            <p class="field-error" id="login-password-error">
+              Password must be at least 6 characters.
+            </p>
+          }
+        }
+      </div>
+
+      <div class="form-row">
+        <label class="checkbox-label" for="login-remember">
+          <input id="login-remember" name="remember" type="checkbox" [(ngModel)]="form.remember" />
+          <span>Remember me</span>
+        </label>
+        <a class="link" href="#" (click)="onForgotPassword($event)">Forgot password?</a>
+      </div>
+
+      @if (demoMessage) {
+        <p class="demo-note">{{ demoMessage }}</p>
+      }
+
+      <button class="btn-primary" type="submit">Login</button>
+    </form>
+
+    <p class="demo-hint">
+      Demo only: accounts are kept in memory. Refreshing the browser clears them, and no password
+      is stored anywhere.
+    </p>
+
+    <p class="auth-switch">
+      Don't have an account?
+      <a routerLink="/register">Create one</a>
+    </p>
+  </section>
+</div>

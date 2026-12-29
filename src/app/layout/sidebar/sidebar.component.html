@@ -1,0 +1,44 @@
+<aside class="app-sidebar" aria-label="Main navigation">
+  <a class="brand" routerLink="/">
+    <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+      <polygon points="20,2 37,12 37,28 20,38 3,28 3,12" fill="#1677ff" />
+      <path d="M20 10 L29 28 L26 28 L24 23 L16 23 L14 28 L11 28 Z M20 16 L17.3 21 L22.7 21 Z" fill="#ffffff" />
+    </svg>
+    <span>Ant Design of Angular</span>
+  </a>
+
+  <nav class="menu">
+    <div class="menu-group">
+      <div class="menu-group-title">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" fill="currentColor" />
+        </svg>
+        <span>Dashboard</span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </div>
+      <ul>
+        <li><a routerLink="/dashboard" routerLinkActive="active">Dashboard</a></li>
+        <li><a routerLink="/monitor" routerLinkActive="active">Monitor</a></li>
+        <li><a routerLink="/workplace" routerLinkActive="active">Workplace</a></li>
+      </ul>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-group-title">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h4v2H9v2h2v2H9v2h2v2H7V7z" fill="currentColor" />
+        </svg>
+        <span>Form</span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </div>
+      <ul>
+        <li><a routerLink="/basic-form" routerLinkActive="active">Basic Form</a></li>
+        <li><a routerLink="/student" routerLinkActive="active">Student</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>

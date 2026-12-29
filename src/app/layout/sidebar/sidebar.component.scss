@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  flex: 0 0 256px;
+  width: 256px;
+  background: #001529;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+:host-context(.layout--auth) {
+  display: none;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+}
+
+.menu-group + .menu-group {
+  margin-top: 4px;
+}
+
+.menu-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.menu-group-title:hover {
+  color: #ffffff;
+}
+
+.menu-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu ul a {
+  display: block;
+  height: 40px;
+  line-height: 40px;
+  padding: 0 16px 0 48px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  text-decoration: none;
+  background: #000c17;
+}
+
+.menu ul a:hover {
+  color: #ffffff;
+  background: #0b1f33;
+}
+
+.menu ul a.active {
+  background: #e01b3c;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  :host {
+    flex: none;
+    width: 100%;
+  }
+
+  .app-sidebar {
+    position: static;
+    height: auto;
+  }
+}

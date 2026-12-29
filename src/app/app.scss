@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.layout {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.main-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  background: #f0f2f5;
+}
+
+/* Login and register pages fill the screen with a centered card and hide the
+   app navigation. The regular pages keep the full shell. */
+.layout--auth {
+  display: block;
+  min-height: 100dvh;
+  background: #f3f4f6;
+}
+
+.layout--auth app-sidebar,
+.layout--auth app-header,
+.layout--auth app-footer {
+  display: none;
+}
+
+.layout--auth .main-column {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+.layout--auth .content {
+  flex: none;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  background: #f3f4f6;
+}
+
+/* On small screens the sidebar moves above the page content instead of
+   staying as a narrow column. */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}

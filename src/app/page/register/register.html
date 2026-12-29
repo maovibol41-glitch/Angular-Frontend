@@ -1,0 +1,242 @@
+<div class="auth-page">
+  <section class="auth-card" aria-labelledby="register-title">
+    <div class="auth-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M22 10L12 5 2 10l10 5 10-5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          <path d="M22 10v6" />
+        </svg>
+      </span>
+      <span class="brand-name">Academia</span>
+    </div>
+
+    <header class="auth-header">
+      <h1 id="register-title">Create Account</h1>
+      <p>Create your account to get started.</p>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <form #registerForm="ngForm" (ngSubmit)="submit(registerForm)" novalidate>
+      <div class="form-field">
+        <label for="register-name">Full Name</label>
+        <input
+          id="register-name"
+          name="fullName"
+          type="text"
+          autocomplete="name"
+          placeholder="Enter your full name"
+          [(ngModel)]="form.fullName"
+          #fullName="ngModel"
+          required
+          [attr.aria-invalid]="showError(fullName) ? 'true' : null"
+          [attr.aria-describedby]="showError(fullName) ? 'register-name-error' : null"
+        />
+        @if (showError(fullName)) {
+          @if (fullName.hasError('required')) {
+            <p class="field-error" id="register-name-error">Full name is required.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-email">Email</label>
+        <input
+          id="register-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [(ngModel)]="form.email"
+          #email="ngModel"
+          required
+          email
+          [attr.aria-invalid]="showError(email) ? 'true' : null"
+          [attr.aria-describedby]="showError(email) ? 'register-email-error' : null"
+        />
+        @if (showError(email)) {
+          @if (email.hasError('required')) {
+            <p class="field-error" id="register-email-error">Email is required.</p>
+          } @else if (email.hasError('email')) {
+            <p class="field-error" id="register-email-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-password">Password</label>
+        <div class="input-with-action">
+          <input
+            id="register-password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            autocomplete="new-password"
+            placeholder="At least 6 characters"
+            [(ngModel)]="form.password"
+            #password="ngModel"
+            required
+            minlength="6"
+            [attr.aria-invalid]="showError(password) ? 'true' : null"
+            [attr.aria-describedby]="showError(password) ? 'register-password-error' : null"
+          />
+          <button
+            class="input-action"
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword ? 'true' : 'false'"
+          >
+            @if (showPassword) {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            } @else {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (showError(password)) {
+          @if (password.hasError('required')) {
+            <p class="field-error" id="register-password-error">Password is required.</p>
+          } @else if (password.hasError('minlength')) {
+            <p class="field-error" id="register-password-error">
+              Password must be at least 6 characters.
+            </p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-confirm">Confirm Password</label>
+        <div class="input-with-action">
+          <input
+            id="register-confirm"
+            name="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            autocomplete="new-password"
+            placeholder="Re-enter your password"
+            [(ngModel)]="form.confirmPassword"
+            #confirmPassword="ngModel"
+            required
+            minlength="6"
+            [attr.aria-invalid]="showError(confirmPassword) ? 'true' : null"
+            [attr.aria-describedby]="showError(confirmPassword) ? 'register-confirm-error' : null"
+          />
+          <button
+            class="input-action"
+            type="button"
+            (click)="toggleConfirmPassword()"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showConfirmPassword ? 'true' : 'false'"
+          >
+            @if (showConfirmPassword) {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            } @else {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (showError(confirmPassword)) {
+          @if (confirmPassword.hasError('required')) {
+            <p class="field-error" id="register-confirm-error">Please confirm your password.</p>
+          } @else if (confirmPassword.hasError('minlength')) {
+            <p class="field-error" id="register-confirm-error">
+              Password must be at least 6 characters.
+            </p>
+          }
+        } @else if (submitted && !passwordsMatch) {
+          <p class="field-error" id="register-confirm-error">Passwords do not match.</p>
+        }
+      </div>
+
+      <label class="checkbox-label checkbox-label--terms" for="register-terms">
+        <input
+          id="register-terms"
+          name="acceptTerms"
+          type="checkbox"
+          [(ngModel)]="form.acceptTerms"
+          #acceptTerms="ngModel"
+          required
+        />
+        <span>I agree to the Terms and Conditions.</span>
+      </label>
+      @if (showError(acceptTerms)) {
+        @if (acceptTerms.hasError('required')) {
+          <p class="field-error" id="register-terms-error">
+            You must accept the Terms and Conditions.
+          </p>
+        }
+      }
+
+      <button class="btn-primary" type="submit">Create Account</button>
+    </form>
+
+    <p class="demo-hint">
+      Demo only: the account is kept in memory. Refreshing the browser clears it, and no password
+      is stored anywhere.
+    </p>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+  </section>
+</div>

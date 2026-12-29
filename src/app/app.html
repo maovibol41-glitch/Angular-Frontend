@@ -1,0 +1,13 @@
+<div class="layout" [class.layout--auth]="isAuthPage()">
+  <app-sidebar />
+
+  <div class="main-column">
+    <app-header />
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <app-footer />
+  </div>
+</div>

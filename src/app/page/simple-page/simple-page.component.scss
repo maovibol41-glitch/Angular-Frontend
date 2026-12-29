@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.simple-page {
+  background: #ffffff;
+  border-radius: 2px;
+  padding: 24px;
+  min-height: 100%;
+}
+
+.simple-page h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #1f1f1f;
+}
+
+.simple-page p {
+  margin: 0;
+  font-size: 14px;
+  color: #8c8c8c;
+}

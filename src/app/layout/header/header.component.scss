@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+:host-context(.layout--auth) {
+  display: none;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding-inline: 16px;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1f1f1f;
+  cursor: pointer;
+}
+
+.menu-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.menu-toggle:hover {
+  color: #1677ff;
+}
