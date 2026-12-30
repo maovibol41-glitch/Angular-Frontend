@@ -10,12 +10,14 @@
   </header>
 
   <div class="dashboard-status">
-    <span class="status-label">Demo session</span>
+    <span class="status-label">Session</span>
     <strong class="status-value">{{ auth.isLoggedIn$() ? 'Logged in' : 'Logged out' }}</strong>
   </div>
 
+  <p class="dashboard-role">Role: {{ auth.getCurrentUser()?.roles?.join(', ') || '—' }}</p>
+
   <p class="dashboard-note">
-    This is a frontend demonstration only. It is not real authentication and does not connect to a
-    backend, API, or database.
+    You are signed in with the ASP.NET API. The access token is saved in sessionStorage, so
+    refreshing the same tab keeps you logged in. No password is stored anywhere.
   </p>
 </section>

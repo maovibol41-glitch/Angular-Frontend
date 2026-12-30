@@ -132,12 +132,24 @@
         <p class="demo-note">{{ demoMessage }}</p>
       }
 
-      <button class="btn-primary" type="submit">Login</button>
+      <button
+        class="btn-primary"
+        type="submit"
+        [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Signing in...
+        } @else {
+          Login
+        }
+      </button>
     </form>
 
     <p class="demo-hint">
-      Demo only: accounts are kept in memory. Refreshing the browser clears them, and no password
-      is stored anywhere.
+      Login uses the ASP.NET API. The access token is saved in sessionStorage, so refreshing
+      the same tab keeps you logged in. No password is stored anywhere.
     </p>
 
     <p class="auth-switch">

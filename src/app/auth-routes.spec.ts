@@ -1,15 +1,49 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './service/auth.service';
+import { authInterceptor } from './core/Auth/auth.interceptor';
+import { apiBaseUrl } from './core/config/api.config';
+
+async function loginAsDara(): Promise<void> {
+  const service = TestBed.inject(AuthService);
+  const httpMock = TestBed.inject(HttpTestingController);
+  const pending = service.login('dara@example.com', 'Test1234!');
+
+  httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).flush({
+    accessToken: 'test-access-token',
+    refreshToken: 'test-refresh-token',
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
+    user: { id: 1, fullName: 'Dara', email: 'dara@example.com', roles: ['Student'] },
+  });
+
+  await pending;
+}
 
 describe('Auth routes', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter(routes),
+      ],
     }).compileComponents();
+  });
+
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   async function renderAt(url: string): Promise<ComponentFixture<App>> {
@@ -70,7 +104,7 @@ describe('Auth routes', () => {
   });
 
   it('allows a logged-in user to open the protected dashboard and shows the name', async () => {
-    TestBed.inject(AuthService).register('Dara', 'dara@example.com', 'Demo1234!');
+    await loginAsDara();
     const fixture = await renderAt('/dashboard');
     const router = TestBed.inject(Router);
 
@@ -79,19 +113,46 @@ describe('Auth routes', () => {
     expect(fixture.nativeElement.textContent).toContain('Welcome, Dara!');
   });
 
-  it('logout clears the demo state and returns to /login', async () => {
-    TestBed.inject(AuthService).register('Dara', 'dara@example.com', 'Demo1234!');
+  it('restores the session from sessionStorage and allows /dashboard after a reload', async () => {
+    sessionStorage.setItem(
+      'auth_session',
+      JSON.stringify({
+        token: 'restored-token',
+        user: { id: 9, name: 'Restored', email: 'restored@example.com', roles: ['Student'] },
+      }),
+    );
+
     const fixture = await renderAt('/dashboard');
     const router = TestBed.inject(Router);
+
+    expect(router.url).toBe('/dashboard');
+    expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Welcome, Restored!');
+  });
+
+  it('logout calls the API, clears the session and returns to /login', async () => {
+    await loginAsDara();
+    const fixture = await renderAt('/dashboard');
+    const router = TestBed.inject(Router);
+    const httpMock = TestBed.inject(HttpTestingController);
 
     expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
 
     (fixture.nativeElement.querySelector('.logout-button') as HTMLButtonElement).click();
     fixture.detectChanges();
+
+    const logoutRequest = httpMock.expectOne(`${apiBaseUrl}/api/auth/logout`);
+    expect(logoutRequest.request.method).toBe('POST');
+    expect(logoutRequest.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    logoutRequest.flush({ message: 'Logged out.' }, { status: 200, statusText: 'OK' });
+
+    // The component navigates after the logout promise settles.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await fixture.whenStable();
 
     expect(router.url).toBe('/login');
     expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
+    expect(sessionStorage.getItem('auth_session')).toBeNull();
 
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();

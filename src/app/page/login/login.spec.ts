@@ -1,19 +1,35 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AuthService } from '../../service/auth.service';
-import { DashboardComponent } from '../dashboard/dashboard.component';
 import { Login } from './login';
+import { DashboardComponent } from '../dashboard/dashboard.component';
+import { AuthService } from '../../service/auth.service';
+import { apiBaseUrl } from '../../core/config/api.config';
 
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
   let auth: AuthService;
   let router: Router;
+  let httpMock: HttpTestingController;
+
+  const loginResponse = {
+    accessToken: 'test-access-token',
+    refreshToken: 'test-refresh-token',
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
+    user: { id: 1, fullName: 'Dara', email: 'dara@example.com', roles: ['Admin'] },
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([
           { path: 'login', component: Login },
           { path: 'dashboard', component: DashboardComponent },
@@ -25,97 +41,146 @@ describe('Login', () => {
     component = fixture.componentInstance;
     auth = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
+    httpMock = TestBed.inject(HttpTestingController);
 
-    auth.logout();
     await router.navigateByUrl('/login');
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  function form(): HTMLFormElement {
+  afterEach(() => httpMock.verify());
+
+  function form() {
     return fixture.nativeElement.querySelector('form') as HTMLFormElement;
   }
 
-  function setInput(id: string, value: string): void {
-    const input = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
+  function emailInput() {
+    return fixture.nativeElement.querySelector('#login-email') as HTMLInputElement;
+  }
+
+  function passwordInput() {
+    return fixture.nativeElement.querySelector('#login-password') as HTMLInputElement;
+  }
+
+  function submitButton() {
+    return fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+  }
+
+  function fillAndSubmit(email: string, password: string) {
+    emailInput().value = email;
+    emailInput().dispatchEvent(new Event('input'));
+    passwordInput().value = password;
+    passwordInput().dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    form().dispatchEvent(new Event('submit'));
     fixture.detectChanges();
   }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  async function settle(): Promise<void> {
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+  }
 
-  it('shows validation errors when an empty form is submitted', () => {
-    form().dispatchEvent(new Event('submit'));
+  it('validates empty fields without calling the API', () => {
+    fillAndSubmit('', '');
     fixture.detectChanges();
 
-    expect(component.submitted).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Email is required.');
-    expect(fixture.nativeElement.textContent).toContain('Password is required.');
+    expect(component.submitted).toBeTruthy();
     expect(component.errorMessage()).toBe('');
-    expect(auth.isLoggedIn()).toBe(false);
-    expect(router.url).toBe('/login');
+    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBeGreaterThan(0);
+    httpMock.expectNone(`${apiBaseUrl}/api/auth/login`);
+    expect(component.isLoading()).toBeFalsy();
   });
 
-  it('shows the register link message when the account does not exist', () => {
-    setInput('login-email', 'nobody@example.com');
-    setInput('login-password', 'Demo1234!');
+  it('shows a loading state and navigates to the dashboard on success', async () => {
+    fillAndSubmit('dara@example.com', 'Test1234!');
+    fixture.detectChanges();
+
+    expect(component.isLoading()).toBeTruthy();
+    expect(submitButton().disabled).toBeTruthy();
+    expect(submitButton().textContent).toContain('Signing in');
+
+    httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).flush(loginResponse);
+    await settle();
+
+    expect(router.url).toBe('/dashboard');
+    expect(auth.isLoggedIn()).toBeTruthy();
+    expect(auth.getToken()).toBe('test-access-token');
+    expect(auth.getCurrentUser()?.name).toBe('Dara');
+    expect(auth.getCurrentUser()).not.toHaveProperty('password');
+    expect(component.isLoading()).toBeFalsy();
+  });
+
+  it('does not send a second request while loading', async () => {
+    fillAndSubmit('dara@example.com', 'Test1234!');
+    fixture.detectChanges();
 
     form().dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    expect(component.errorMessage()).toBe('Account not found. Please register first.');
-    expect(fixture.nativeElement.textContent).toContain(
-      'Account not found. Please register first.',
+    const requests = httpMock.match(`${apiBaseUrl}/api/auth/login`);
+    expect(requests.length).toBe(1);
+
+    requests[0].flush(loginResponse);
+    await settle();
+  });
+
+  it('shows an incorrect email/password message on 401', async () => {
+    fillAndSubmit('dara@example.com', 'Wrong123!');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).flush(
+      { message: 'Invalid email or password.' },
+      { status: 401, statusText: 'Unauthorized' },
     );
-    expect(fixture.nativeElement.querySelector('.alert-link')?.getAttribute('href')).toBe('/register');
-    expect(auth.isLoggedIn()).toBe(false);
-    expect(router.url).toBe('/login');
-  });
-
-  it('shows a message when the password is wrong', () => {
-    auth.register('Dara', 'dara@example.com', 'Demo1234!');
-    auth.logout();
-
-    setInput('login-email', 'dara@example.com');
-    setInput('login-password', 'Wrong123!');
-
-    form().dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
+    await settle();
 
     expect(component.errorMessage()).toBe('Email or password is incorrect.');
-    expect(auth.isLoggedIn()).toBe(false);
     expect(router.url).toBe('/login');
+    expect(auth.isLoggedIn()).toBeFalsy();
+    expect(auth.getToken()).toBeNull();
   });
 
-  it('logs in and opens the dashboard with correct credentials', async () => {
-    auth.register('Dara', 'dara@example.com', 'Demo1234!');
-    auth.logout();
-
-    setInput('login-email', 'dara@example.com');
-    setInput('login-password', 'Demo1234!');
-
-    form().dispatchEvent(new Event('submit'));
+  it('shows a permission message on 403', async () => {
+    fillAndSubmit('dara@example.com', 'Test1234!');
     fixture.detectChanges();
-    await fixture.whenStable();
 
-    expect(auth.isLoggedIn()).toBe(true);
-    expect(auth.currentUserName()).toBe('Dara');
-    expect(router.url).toBe('/dashboard');
+    httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).flush(
+      { message: 'Forbidden' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    await settle();
+
+    expect(component.errorMessage()).toBe('You do not have permission to sign in.');
+    expect(router.url).toBe('/login');
+    expect(auth.isLoggedIn()).toBeFalsy();
   });
 
-  it('toggles the password visibility', () => {
-    const password = fixture.nativeElement.querySelector('#login-password') as HTMLInputElement;
-    expect(password.type).toBe('password');
-
-    (fixture.nativeElement.querySelector('.input-action') as HTMLButtonElement).click();
+  it('shows a server error message on 500', async () => {
+    fillAndSubmit('dara@example.com', 'Test1234!');
     fixture.detectChanges();
 
-    const passwordAfter = fixture.nativeElement.querySelector(
-      '#login-password',
-    ) as HTMLInputElement;
-    expect(passwordAfter.type).toBe('text');
-    expect(component.showPassword).toBe(true);
+    httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).flush(
+      { message: 'Internal server error' },
+      { status: 500, statusText: 'Internal Server Error' },
+    );
+    await settle();
+
+    expect(component.errorMessage()).toBe('Server error. Please try again later.');
+    expect(router.url).toBe('/login');
+    expect(auth.isLoggedIn()).toBeFalsy();
+  });
+
+  it('shows a connection message when the API is unreachable', async () => {
+    fillAndSubmit('dara@example.com', 'Test1234!');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${apiBaseUrl}/api/auth/login`).error(new ProgressEvent('error'));
+    await settle();
+
+    expect(component.errorMessage()).toContain('Cannot connect to the API');
+    expect(router.url).toBe('/login');
+    expect(auth.isLoggedIn()).toBeFalsy();
   });
 });

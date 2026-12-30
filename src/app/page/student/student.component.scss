@@ -222,6 +222,34 @@
   color: #6b7280;
 }
 
+.loading {
+  padding: 24px 16px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.alert-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.alert-error span {
+  flex: 1;
+}
+
+.popover-card .alert-error {
+  margin-bottom: 14px;
+}
+
 @media (max-width: 600px) {
   .student-page {
     gap: 16px;

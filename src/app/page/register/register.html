@@ -23,6 +23,12 @@
       <p>Create your account to get started.</p>
     </header>
 
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+
     @if (errorMessage()) {
       <div class="alert alert-error" role="alert">
         <span>{{ errorMessage() }}</span>
@@ -83,11 +89,11 @@
             name="password"
             [type]="showPassword ? 'text' : 'password'"
             autocomplete="new-password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             [(ngModel)]="form.password"
             #password="ngModel"
             required
-            minlength="6"
+            minlength="8"
             [attr.aria-invalid]="showError(password) ? 'true' : null"
             [attr.aria-describedby]="showError(password) ? 'register-password-error' : null"
           />
@@ -134,7 +140,7 @@
             <p class="field-error" id="register-password-error">Password is required.</p>
           } @else if (password.hasError('minlength')) {
             <p class="field-error" id="register-password-error">
-              Password must be at least 6 characters.
+              Password must be at least 8 characters.
             </p>
           }
         }
@@ -152,7 +158,7 @@
             [(ngModel)]="form.confirmPassword"
             #confirmPassword="ngModel"
             required
-            minlength="6"
+            minlength="8"
             [attr.aria-invalid]="showError(confirmPassword) ? 'true' : null"
             [attr.aria-describedby]="showError(confirmPassword) ? 'register-confirm-error' : null"
           />
@@ -199,7 +205,7 @@
             <p class="field-error" id="register-confirm-error">Please confirm your password.</p>
           } @else if (confirmPassword.hasError('minlength')) {
             <p class="field-error" id="register-confirm-error">
-              Password must be at least 6 characters.
+              Password must be at least 8 characters.
             </p>
           }
         } @else if (submitted && !passwordsMatch) {
@@ -207,31 +213,24 @@
         }
       </div>
 
-      <label class="checkbox-label checkbox-label--terms" for="register-terms">
-        <input
-          id="register-terms"
-          name="acceptTerms"
-          type="checkbox"
-          [(ngModel)]="form.acceptTerms"
-          #acceptTerms="ngModel"
-          required
-        />
-        <span>I agree to the Terms and Conditions.</span>
-      </label>
-      @if (showError(acceptTerms)) {
-        @if (acceptTerms.hasError('required')) {
-          <p class="field-error" id="register-terms-error">
-            You must accept the Terms and Conditions.
-          </p>
+      <button
+        class="btn-primary"
+        type="submit"
+        [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Creating account...
+        } @else {
+          Create Account
         }
-      }
-
-      <button class="btn-primary" type="submit">Create Account</button>
+      </button>
     </form>
 
     <p class="demo-hint">
-      Demo only: the account is kept in memory. Refreshing the browser clears it, and no password
-      is stored anywhere.
+      Your account is saved in SQL Server through the ASP.NET API. The access token is saved in
+      sessionStorage, so refreshing the same tab keeps you logged in. No password is stored anywhere.
     </p>
 
     <p class="auth-switch">

@@ -8,16 +8,15 @@ interface RegisterFormData {
   email: string;
   password: string;
   confirmPassword: string;
-  acceptTerms: boolean;
 }
 
 /**
- * Register page (UI demo only).
+ * Register page.
  *
- * Validation uses Angular template-driven forms, including the confirm-password
- * check. A valid form creates the account in AuthService, marks the user as
- * logged in, and navigates straight to /dashboard. Nothing is written to
- * localStorage or sessionStorage.
+ * Sends Full Name, Email and Password to POST /api/auth/register. The API does
+ * not return a token, so AuthService logs in with the new password right after.
+ * On success the user is taken to /dashboard. The token is saved in
+ * sessionStorage, so a refresh in the same tab keeps the login.
  */
 @Component({
   selector: 'app-register',
@@ -31,13 +30,14 @@ export class Register {
     email: '',
     password: '',
     confirmPassword: '',
-    acceptTerms: false,
   };
 
   showPassword = false;
   showConfirmPassword = false;
   submitted = false;
+  isLoading = signal(false);
   errorMessage = signal('');
+  successMessage = signal('');
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -60,25 +60,36 @@ export class Register {
     return control.invalid === true && (control.touched || this.submitted);
   }
 
-  submit(form: NgForm): void {
+  async submit(form: NgForm): Promise<void> {
     this.submitted = true;
     this.errorMessage.set('');
+    this.successMessage.set('');
 
-    if (form.invalid || !this.passwordsMatch) {
+    if (form.invalid || !this.passwordsMatch || this.isLoading()) {
       return;
     }
 
-    const created = this.auth.register(
-      this.form.fullName,
-      this.form.email,
-      this.form.password,
-    );
+    this.isLoading.set(true);
 
-    if (!created) {
-      this.errorMessage.set('An account with this email already exists.');
-      return;
+    try {
+      const result = await this.auth.register(
+        this.form.fullName,
+        this.form.email,
+        this.form.password,
+      );
+
+      if (!result.success) {
+        this.errorMessage.set(result.message);
+        return;
+      }
+
+      this.successMessage.set('Account created. Opening your dashboard...');
+
+      // Small pause so the success message is visible before the dashboard opens.
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await this.router.navigate(['/dashboard']);
+    } finally {
+      this.isLoading.set(false);
     }
-
-    this.router.navigate(['/dashboard']);
   }
 }

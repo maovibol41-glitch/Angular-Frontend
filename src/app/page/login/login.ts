@@ -10,12 +10,11 @@ interface LoginFormData {
 }
 
 /**
- * Login page (UI demo only).
+ * Login page.
  *
  * Validation uses Angular template-driven forms. On submit the email and
- * password are checked against the accounts kept in AuthService. A successful
- * login navigates to /dashboard; a missing account shows a message with a link
- * to the register page. Nothing is stored and no backend is called.
+ * password are sent to POST /api/auth/login. Success navigates to /dashboard;
+ * failure stays on this page with an error message.
  */
 @Component({
   selector: 'app-login',
@@ -32,6 +31,7 @@ export class Login {
 
   showPassword = false;
   submitted = false;
+  isLoading = signal(false);
   errorMessage = signal('');
   demoMessage = '';
 
@@ -43,31 +43,29 @@ export class Login {
   }
 
   /** True when a control should show its error (touched, or after a submit attempt). */
-  showError(control: NgModel): boolean {
-    return control.invalid === true && (control.touched || this.submitted);
-  }
+  showError(control: NgModel): boolean {return control.invalid === true && (control.touched || this.submitted);}
 
-  submit(form: NgForm): void {
+  async submit(form: NgForm): Promise<void> {
     this.submitted = true;
     this.errorMessage.set('');
     this.demoMessage = '';
 
-    if (form.invalid) {
-      return;
+    if (form.invalid || this.isLoading()) {return;}
+
+    this.isLoading.set(true);
+
+    try {
+      const result = await this.auth.login(this.form.email, this.form.password);
+
+      if (result.success) {
+        await this.router.navigate(['/dashboard']);
+        return;
+      }
+
+      this.errorMessage.set(result.message);
+    } finally {
+      this.isLoading.set(false);
     }
-
-    const result = this.auth.login(this.form.email, this.form.password);
-
-    if (result === 'ok') {
-      this.router.navigate(['/dashboard']);
-      return;
-    }
-
-    this.errorMessage.set(
-      result === 'not-found'
-        ? 'Account not found. Please register first.'
-        : 'Email or password is incorrect.',
-    );
   }
 
   onForgotPassword(event: Event): void {
